@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Thiệp Mời Lễ Kỷ Yếu - Phạm Đức Dũng | 12A10 THPT Yên Thế</title>
+    
+    <!-- Google Fonts tiếng Việt nghệ thuật & thanh lịch -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Dancing+Script:wght@700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================================
+           1. RESET & BIẾN MÀU CHỦ ĐẠO (100% CSS THUẦN - CHUẨN MOBILE-FIRST)
+           ========================================================================= */
+        :root {
+            --bg-deep: #060d1c;
+            --bg-navy: #0a162e;
+            --bg-card-top: #102142;
+            --bg-card-bottom: #081226;
+            --gold-bright: #fff3b8;
+            --gold-main: #e5c158;
+            --gold-dark: #b88928;
+            --text-ivory: #f8f4e8;
+            --text-muted: #cbd5e1;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--bg-deep);
+            background-image: radial-gradient(circle at 50% 0%, #13274f 0%, #081124 55%, #050a17 100%);
+            color: var(--text-ivory);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+            user-select: none;
+        }
+
+        /* Đảm bảo mọi thẻ SVG luôn có kích thước hiển thị block chuẩn, không tự phóng to */
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fff6c8 0%, #e5c158 45%, #fff0a6 75%, #c5932b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #e5c158;
+        }
+
+        /* =========================================================================
+           2. CANVAS NỀN SAO & HIỆU ỨNG CHẠM (TỐI ƯU 60FPS GPU)
+           ========================================================================= */
+        #starfield-canvas,
+        #sparkle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        #starfield-canvas {
+            z-index: 1;
+        }
+
+        #sparkle-canvas {
+            z-index: 9999;
+        }
+
+        /* =========================================================================
+           3. NÚT BẬT / TẮT NHẠC GÓC TRÊN BÊN PHẢI (42x42px)
+           ========================================================================= */
+        .music-btn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 95;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(11, 23, 46, 0.94);
+            border: 1.5px solid rgba(229, 193, 88, 0.7);
+            color: #f4d57c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease;
+        }
+
+        .music-btn:active {
+            transform: scale(0.92);
+        }
+
+        .music-icon-svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .spin-disc {
+            animation: spinSlow 8s linear infinite;
+            will-change: transform;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================================
+           4. MÀN HÌNH CHỜ MỞ THIỆP (ENVELOPE OVERLAY)
+           ========================================================================= */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #112347 0%, #060d1c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
+            will-change: opacity, transform;
+        }
+
+        #intro-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+
+        .intro-header {
+            text-align: center;
+            margin-bottom: 24px;
+            max-width: 380px;
+        }
+
+        .intro-subtitle {
+            font-size: 11px;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: rgba(229, 193, 88, 0.9);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .intro-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        /* Khung phong bì thanh lịch căn giữa */
+        .envelope-card {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 225px;
+            background: linear-gradient(155deg, #13264b 0%, #091429 100%);
+            border: 1.5px solid rgba(229, 193, 88, 0.65);
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.22s ease;
+        }
+
+        .envelope-card:active {
+            transform: scale(0.97);
+        }
+
+        .envelope-lines-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Con dấu sáp vàng tròn 64x64px chứa trái tim 26x26px */
+        .wax-seal-circle {
+            position: relative;
+            z-index: 2;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff3b0 0%, #e5c158 55%, #a8791f 100%);
+            border: 2px solid #fff6c8;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .wax-seal-pulse {
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid rgba(229, 193, 88, 0.7);
+            animation: pulseSeal 2s infinite ease-out;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        @keyframes pulseSeal {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(1.32);
+                opacity: 0;
+            }
+        }
+
+        .wax-heart-svg {
+            width: 26px;
+            height: 26px;
+            color: #ffffff;
+            filter: drop-shadow(0 1px 2px rgba(70, 45, 5, 0.45));
+        }
+
+        /* Chữ đặt gọn gàng phía dưới con dấu sáp */
+        .envelope-cta-group {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .envelope-open-label {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #fff2b2;
+        }
+
+        .envelope-sub-label {
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: rgba(248, 244, 232, 0.82);
+        }
+
+        .intro-footer-note {
+            margin-top: 22px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 16px;
+            color: rgba(245, 223, 150, 0.85);
+            text-align: center;
+        }
+
+        /* =========================================================================
+           5. BỐ CỤC THIỆP MỜI CHÍNH (MOBILE-FIRST MAX-WIDTH 440PX)
+           ========================================================================= */
+        .stage-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 14px 36px;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+            will-change: opacity, transform;
+        }
+
+        .stage-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .invitation-card {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(165deg, var(--bg-card-top) 0%, #0b1833 55%, var(--bg-card-bottom) 100%);
+            border: 1.5px solid rgba(229, 193, 88, 0.6);
+            border-radius: 22px;
+            padding: 28px 20px 26px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* Khung viền kép tinh tế bên trong */
+        .inner-border {
+            position: absolute;
+            inset: 9px;
+            border: 1px solid rgba(229, 193, 88, 0.32);
+            border-radius: 15px;
+            pointer-events: none;
+        }
+
+        /* Họa tiết 4 góc kích thước cố định 34x34px */
+        .corner-svg {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .c-tl { top: 11px; left: 11px; }
+        .c-tr { top: 11px; right: 11px; transform: scaleX(-1); }
+        .c-bl { bottom: 11px; left: 11px; transform: scaleY(-1); }
+        .c-br { bottom: 11px; right: 11px; transform: scale(-1, -1); }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Huy hiệu đầu thiệp */
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(229, 193, 88, 0.1);
+            border: 1px solid rgba(229, 193, 88, 0.38);
+            margin-bottom: 12px;
+        }
+
+        .badge-pill span {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #f6e096;
+        }
+
+        /* Tiêu đề chính */
+        .main-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        /* Thanh phân cách có ngôi sao 24x24px */
+        .divider-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 14px;
+        }
+
+        .divider-line {
+            height: 1px;
+            width: 56px;
+            background: linear-gradient(90deg, transparent, #e5c158);
+        }
+
+        .divider-line.right {
+            background: linear-gradient(270deg, transparent, #e5c158);
+        }
+
+        .star-divider-svg {
+            width: 24px;
+            height: 24px;
+            color: #e5c158;
+        }
+
+        /* Lời mời mở đầu */
+        .opening-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 18px;
+            line-height: 1.5;
+            color: rgba(248, 244, 232, 0.94);
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        /* Tên nhân vật chính */
+        .honoree-block {
+            margin: 10px 0 16px;
+        }
+
+        .honoree-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1.18;
+            padding: 2px 0;
+        }
+
+        .honoree-class {
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #f5df96;
+        }
+
+        /* Khung thông tin Thời gian & Địa điểm */
+        .details-box {
+            background: rgba(229, 193, 88, 0.06);
+            border: 1px solid rgba(229, 193, 88, 0.36);
+            border-radius: 16px;
+            padding: 14px 14px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .detail-icon-wrap {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(229, 193, 88, 0.14);
+            border: 1px solid rgba(229, 193, 88, 0.42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f3d479;
+        }
+
+        .detail-icon-svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .detail-text-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .detail-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: rgba(229, 193, 88, 0.85);
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+
+        .detail-sep {
+            height: 1px;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(229, 193, 88, 0.3), transparent);
+            margin: 10px 0;
+        }
+
+        /* =========================================================================
+           6. ĐỒNG HỒ ĐẾM NGƯỢC 1 HÀNG NGANG DUY NHẤT (KHÔNG BAO GIỜ XUỐNG DÒNG)
+           ========================================================================= */
+        .countdown-section {
+            margin: 14px 0 16px;
+        }
+
+        .countdown-caption {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: rgba(229, 193, 88, 0.85);
+            margin-bottom: 8px;
+        }
+
+        .countdown-row {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .cd-cell {
+            flex: 1;
+            min-width: 0;
+            max-width: 72px;
+            background: #060d1c;
+            border: 1px solid rgba(229, 193, 88, 0.4);
+            border-radius: 12px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+
+        .cd-num {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff2b2;
+            line-height: 1.15;
+        }
+
+        .cd-unit {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .cd-colon {
+            font-size: 16px;
+            font-weight: 700;
+            color: #e5c158;
+            flex-shrink: 0;
+        }
+
+        /* Lời kết */
+        .closing-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 17.5px;
+            line-height: 1.5;
+            color: rgba(248, 244, 232, 0.94);
+            margin: 14px 0 18px;
+            padding: 0 2px;
+        }
+
+        /* =========================================================================
+           7. HAI NÚT HÀNH ĐỘNG CHUẨN KÍCH THƯỚC (CAO ~46PX, ICON 18X18PX NGANG HÀNG)
+           ========================================================================= */
+        .actions-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .action-btn {
+            width: 100%;
+            height: 46px;
+            padding: 0 18px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.18s ease, opacity 0.18s ease;
+            border: none;
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-gold-solid {
+            background: linear-gradient(135deg, #f5da82 0%, #d6a43a 50%, #f5dc86 100%);
+            color: #081124;
+            box-shadow: 0 4px 14px rgba(214, 164, 58, 0.32);
+        }
+
+        .btn-gold-ghost {
+            background: rgba(229, 193, 88, 0.09);
+            border: 1.2px solid rgba(229, 193, 88, 0.55);
+            color: #f6e096;
+        }
+
+        .btn-icon-18 {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Khu vực hiển thị lời chúc đã gửi ngay bên dưới */
+        .wishes-feed {
+            margin-top: 16px;
+            text-align: left;
+            border-top: 1px solid rgba(229, 193, 88, 0.25);
+            padding-top: 12px;
+        }
+
+        .wishes-feed-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #e5c158;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .wish-item-card {
+            background: rgba(6, 13, 28, 0.75);
+            border: 1px solid rgba(229, 193, 88, 0.28);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .wish-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .wish-author {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #fff2b2;
+        }
+
+        .wish-status-tag {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(229, 193, 88, 0.15);
+            color: #f5df96;
+        }
+
+        .wish-body {
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.4;
+        }
+
+        .touch-hint {
+            margin-top: 14px;
+            font-size: 11px;
+            color: rgba(229, 193, 88, 0.72);
+            letter-spacing: 0.04em;
+        }
+
+        /* =========================================================================
+           8. MODAL XÁC NHẬN & TOAST ẨN HOÀN TOÀN KHI CHƯA BẤM
+           ========================================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(3, 7, 17, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .modal-panel {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            background: #0b1833;
+            border: 1.5px solid rgba(229, 193, 88, 0.6);
+            border-radius: 20px;
+            padding: 22px 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            border: none;
+            color: #e5c158;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-heart-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(229, 193, 88, 0.14);
+            border: 1px solid rgba(229, 193, 88, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            color: #f4d57c;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .modal-desc {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #f5df96;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #060d1c;
+            border: 1px solid rgba(229, 193, 88, 0.4);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #e5c158;
+        }
+
+        /* Toast thông báo: ẩn tuyệt đối (opacity: 0; visibility: hidden; pointer-events: none) */
+        #toast-box {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            z-index: 150;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: #0e1f40;
+            border: 1px solid rgba(229, 193, 88, 0.65);
+            color: #fff2b2;
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease;
+        }
+
+        #toast-box.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas bầu trời sao lấp lánh nền -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- Canvas hiệu ứng chạm & vuốt tỏa sáng -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- Nút bật/tắt nhạc góc trên bên phải (42x42px) -->
+    <button id="music-toggle" class="music-btn" title="Bật / Tắt nhạc nền" aria-label="Bật hoặc tắt nhạc nền">
+        <svg id="music-icon-on" class="music-icon-svg spin-disc" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+            <path d="M9 17V6l8-2v11" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="7" cy="17" r="2" fill="currentColor"/>
+            <circle cx="15" cy="15" r="2" fill="currentColor"/>
+        </svg>
+        <svg id="music-icon-off" class="music-icon-svg hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 17V6l8-2v11" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="7" cy="17" r="2"/>
+            <circle cx="15" cy="15" r="2"/>
+            <line x1="3" y1="3" x2="21" y2="21" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <!-- Màn hình chờ Mở Thiệp (Envelope Overlay) -->
+    <div id="intro-overlay">
+        <div class="intro-header">
+            <p class="intro-subtitle">Yearbook Invitation 2026</p>
+            <h2 class="intro-title gold-gradient-text">Gửi Bạn Một Mảnh Ký Ức Thanh Xuân</h2>
+        </div>
+
+        <!-- Khung phong bì thanh lịch căn giữa màn hình -->
+        <div id="open-envelope-btn" class="envelope-card" role="button" tabindex="0" aria-label="Mở thiệp mời kỷ yếu">
+            <svg class="envelope-lines-svg" viewBox="0 0 340 225" preserveAspectRatio="none">
+                <path d="M 2 2 L 170 118 L 338 2" fill="rgba(229, 193, 88, 0.05)" stroke="rgba(229, 193, 88, 0.45)" stroke-width="1.4"/>
+                <path d="M 2 223 L 125 102 M 338 223 L 215 102" stroke="rgba(229, 193, 88, 0.32)" stroke-width="1"/>
+            </svg>
+
+            <!-- Con dấu sáp vàng tròn 64x64px chứa trái tim trắng 26x26px -->
+            <div class="wax-seal-circle">
+                <div class="wax-seal-pulse"></div>
+                <svg class="wax-heart-svg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <!-- Dòng chữ đặt gọn gàng phía dưới con dấu sáp -->
+            <div class="envelope-cta-group">
+                <span class="envelope-open-label">Mở Thiệp</span>
+                <span class="envelope-sub-label">Chạm để mở &amp; phát nhạc</span>
+            </div>
+        </div>
+
+        <p class="intro-footer-note">✦ Phạm Đức Dũng • Lớp 12A10 • THPT Yên Thế ✦</p>
+    </div>
+
+    <!-- Nội dung chính: Tấm thiệp mời Lễ Kỷ yếu -->
+    <main id="invitation-stage" class="stage-container">
+        <article class="invitation-card">
+            <div class="inner-border"></div>
+
+            <!-- 4 Họa tiết góc kích thước chuẩn 34x34px -->
+            <svg class="corner-svg c-tl" width="34" height="34" viewBox="0 0 50 50" fill="none">
+                <path d="M2 48V14C2 7.37258 7.37258 2 14 2H48" stroke="#e5c158" stroke-width="1.6"/>
+                <path d="M8 42V16C8 11.5817 11.5817 8 16 8H42" stroke="#e5c158" stroke-width="0.9" stroke-opacity="0.6"/>
+                <circle cx="14" cy="14" r="2.5" fill="#fff0a8"/>
+            </svg>
+            <svg class="corner-svg c-tr" width="34" height="34" viewBox="0 0 50 50" fill="none">
+                <path d="M2 48V14C2 7.37258 7.37258 2 14 2H48" stroke="#e5c158" stroke-width="1.6"/>
+                <path d="M8 42V16C8 11.5817 11.5817 8 16 8H42" stroke="#e5c158" stroke-width="0.9" stroke-opacity="0.6"/>
+                <circle cx="14" cy="14" r="2.5" fill="#fff0a8"/>
+            </svg>
+            <svg class="corner-svg c-bl" width="34" height="34" viewBox="0 0 50 50" fill="none">
+                <path d="M2 48V14C2 7.37258 7.37258 2 14 2H48" stroke="#e5c158" stroke-width="1.6"/>
+                <path d="M8 42V16C8 11.5817 11.5817 8 16 8H42" stroke="#e5c158" stroke-width="0.9" stroke-opacity="0.6"/>
+                <circle cx="14" cy="14" r="2.5" fill="#fff0a8"/>
+            </svg>
+            <svg class="corner-svg c-br" width="34" height="34" viewBox="0 0 50 50" fill="none">
+                <path d="M2 48V14C2 7.37258 7.37258 2 14 2H48" stroke="#e5c158" stroke-width="1.6"/>
+                <path d="M8 42V16C8 11.5817 11.5817 8 16 8H42" stroke="#e5c158" stroke-width="0.9" stroke-opacity="0.6"/>
+                <circle cx="14" cy="14" r="2.5" fill="#fff0a8"/>
+            </svg>
+
+            <div class="card-content">
+                <!-- Huy hiệu -->
+                <div class="badge-pill">
+                    <span>✦ Yearbook Invitation 2026 ✦</span>
+                </div>
+
+                <!-- Tiêu đề chính -->
+                <h1 class="main-heading gold-gradient-text">Thiệp Mời Lễ Kỷ Yếu</h1>
+
+                <!-- Đường kẻ phân cách có ngôi sao 24x24px -->
+                <div class="divider-row">
+                    <span class="divider-line"></span>
+                    <svg class="star-divider-svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                    </svg>
+                    <span class="divider-line right"></span>
+                </div>
+
+                <!-- Lời mời mở đầu -->
+                <p class="opening-quote">
+                    “Thân mời bạn tới chung vui và lưu giữ những khoảnh khắc thanh xuân cùng mình tại Lễ Kỷ yếu của tôi”
+                </p>
+
+                <!-- Tên nhân vật chính nổi bật -->
+                <div class="honoree-block">
+                    <h2 class="honoree-name gold-gradient-text">Phạm Đức Dũng</h2>
+                    <p class="honoree-class">Lớp 12A10 • Trường THPT Yên Thế</p>
+                </div>
+
+                <!-- Khung thông tin chi tiết gọn gàng -->
+                <div class="details-box">
+                    <div class="detail-item">
+                        <div class="detail-icon-wrap">
+                            <svg class="detail-icon-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="detail-text-wrap">
+                            <span class="detail-label">Thời gian</span>
+                            <p class="detail-value">10H30 | Chủ nhật, ngày 13/12/2026</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-sep"></div>
+
+                    <div class="detail-item">
+                        <div class="detail-icon-wrap">
+                            <svg class="detail-icon-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </div>
+                        <div class="detail-text-wrap">
+                            <span class="detail-label">Địa điểm</span>
+                            <p class="detail-value">Trường THPT Yên Thế</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Đồng hồ đếm ngược 4 ô trên CÙNG MỘT HÀNG NGANG -->
+                <div class="countdown-section">
+                    <p class="countdown-caption">Đếm ngược tới khoảnh khắc thanh xuân</p>
+                    <div class="countdown-row">
+                        <div class="cd-cell">
+                            <span id="cd-days" class="cd-num">00</span>
+                            <span class="cd-unit">Ngày</span>
+                        </div>
+                        <span class="cd-colon">:</span>
+                        <div class="cd-cell">
+                            <span id="cd-hours" class="cd-num">00</span>
+                            <span class="cd-unit">Giờ</span>
+                        </div>
+                        <span class="cd-colon">:</span>
+                        <div class="cd-cell">
+                            <span id="cd-mins" class="cd-num">00</span>
+                            <span class="cd-unit">Phút</span>
+                        </div>
+                        <span class="cd-colon">:</span>
+                        <div class="cd-cell">
+                            <span id="cd-secs" class="cd-num">00</span>
+                            <span class="cd-unit">Giây</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lời kết -->
+                <p class="closing-quote">
+                    “Sự hiện diện của bạn sẽ làm cho ngày kỷ niệm này của mình trở nên trọn vẹn và ý nghĩa hơn rất nhiều. Rất mong được đón tiếp bạn tại buổi lễ!”
+                </p>
+
+                <!-- Hai nút bấm chuẩn kích thước cao 46px, icon 18x18px ngang hàng -->
+                <div class="actions-stack">
+                    <button id="btn-rsvp" type="button" class="action-btn btn-gold-solid">
+                        <svg class="btn-icon-18" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span>Xác nhận tham dự &amp; Gửi lời chúc</span>
+                    </button>
+
+                    <button id="btn-save-calendar" type="button" class="action-btn btn-gold-ghost">
+                        <svg class="btn-icon-18" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span>Lưu lịch hẹn</span>
+                    </button>
+                </div>
+
+                <!-- Danh sách lời chúc đã lưu hiển thị ngay bên dưới -->
+                <div id="wishes-feed" class="wishes-feed hidden">
+                    <p class="wishes-feed-title">✦ Lời chúc gửi tới Đức Dũng ✦</p>
+                    <div id="wishes-list"></div>
+                </div>
+
+                <p class="touch-hint">✨ Chạm vào bất kỳ đâu trên màn hình để thắp sáng những vì sao ✨</p>
+            </div>
+        </article>
+    </main>
+
+    <!-- Modal Xác nhận tham dự & Gửi lời chúc -->
+    <div id="rsvp-modal" class="modal-backdrop">
+        <div class="modal-panel">
+            <button id="close-modal-btn" type="button" class="modal-close" aria-label="Đóng">✕</button>
+            <div class="modal-heart-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <h3 class="modal-title gold-gradient-text">Gửi Lời Chúc Tới Đức Dũng</h3>
+            <p class="modal-desc">Cảm ơn bạn đã dành tình cảm cho ngày kỷ yếu của mình!</p>
+
+            <form id="rsvp-form">
+                <div class="form-group">
+                    <label class="form-label" for="guest-name">Tên của bạn</label>
+                    <input type="text" id="guest-name" class="form-control" required placeholder="Nhập tên của bạn...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="guest-status">Trạng thái tham dự</label>
+                    <select id="guest-status" class="form-control">
+                        <option value="Chắc chắn tham dự">✨ Chắc chắn sẽ đến chung vui!</option>
+                        <option value="Cố gắng sắp xếp">📸 Sẽ cố gắng sắp xếp tới chụp ảnh</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="guest-wish">Lời chúc thanh xuân</label>
+                    <textarea id="guest-wish" rows="2" class="form-control" placeholder="Chúc Đức Dũng có một buổi lễ kỷ yếu thật rực rỡ..."></textarea>
+                </div>
+                <button type="submit" class="action-btn btn-gold-solid">
+                    <span>Gửi Lời Chúc &amp; Xác Nhận</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast (ẩn hoàn toàn khi chưa bấm) -->
+    <div id="toast-box" role="status" aria-live="polite">
+        <span>✨</span>
+        <span id="toast-message">Đã lưu thông tin!</span>
+    </div>
+
+    <audio id="background-music" src="audiodt.mp4" loop preload="auto"></audio>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. PHÁT NHẠC NỀN TỪ FILE audiodt.mp4
+         * =========================================================================
+         */
+        class BackgroundMusicPlayer {
+            constructor() {
+                this.audio = document.getElementById('background-music');
+                this.isPlaying = false;
+            }
+
+            async start() {
+                if (this.isPlaying) return;
+                try {
+                    await this.audio.play();
+                    this.isPlaying = true;
+                    this.updateUI(true);
+                } catch (error) {
+                    this.isPlaying = false;
+                    this.updateUI(false);
+                    console.warn('Không thể phát nhạc. Hãy kiểm tra file audiodt.mp4.', error);
+                }
+            }
+
+            stop() {
+                this.audio.pause();
+                this.isPlaying = false;
+                this.updateUI(false);
+            }
+
+            toggle() {
+                if (this.isPlaying && !this.audio.paused) {
+                    this.stop();
+                } else {
+                    this.start();
+                }
+            }
+
+            updateUI(playing) {
+                const iconOn = document.getElementById('music-icon-on');
+                const iconOff = document.getElementById('music-icon-off');
+                if (playing) {
+                    iconOn.classList.remove('hidden');
+                    iconOff.classList.add('hidden');
+                } else {
+                    iconOn.classList.add('hidden');
+                    iconOff.classList.remove('hidden');
+                }
+            }
+        }
+
+        const melodyPlayer = new BackgroundMusicPlayer();
+
+        /**
+         * =========================================================================
+         * 2. BẦU TRỜI SAO LẤP LÁNH & HIỆU ỨNG CHẠM/VUỐT 60FPS (DPR <= 1.5)
+         * =========================================================================
+         */
+        const starCanvas = document.getElementById('starfield-canvas');
+        const starCtx = starCanvas.getContext('2d', { alpha: true });
+        const sparkleCanvas = document.getElementById('sparkle-canvas');
+        const sparkleCtx = sparkleCanvas.getContext('2d', { alpha: true });
+
+        let viewW = window.innerWidth;
+        let viewH = window.innerHeight;
+        let stars = [];
+        let particles = [];
+        const MAX_PARTICLES = 48;
+
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            viewW = window.innerWidth;
+            viewH = window.innerHeight;
+
+            starCanvas.width = Math.floor(viewW * dpr);
+            starCanvas.height = Math.floor(viewH * dpr);
+            starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            sparkleCanvas.width = Math.floor(viewW * dpr);
+            sparkleCanvas.height = Math.floor(viewH * dpr);
+            sparkleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            initStars();
+        }
+
+        function initStars() {
+            const count = Math.min(80, Math.max(55, Math.floor((viewW * viewH) / 10000)));
+            stars = [];
+            const colors = ['#ffffff', '#fff3b8', '#f5d473', '#fde68a'];
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * viewW,
+                    y: Math.random() * viewH,
+                    radius: Math.random() * 1.4 + 0.6,
+                    alpha: Math.random() * 0.75 + 0.25,
+                    deltaAlpha: (Math.random() * 0.014 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+                    vy: -Math.random() * 0.12 - 0.03,
+                    color: colors[i % colors.length],
+                    isDiamond: i % 5 === 0
+                });
+            }
+        }
+
+        function drawFastStar(ctx, x, y, r, color, alpha) {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            const d = r * 2.3;
+            const w = r * 0.52;
+            ctx.beginPath();
+            ctx.moveTo(x, y - d);
+            ctx.lineTo(x + w, y - w);
+            ctx.lineTo(x + d, y);
+            ctx.lineTo(x + w, y + w);
+            ctx.lineTo(x, y + d);
+            ctx.lineTo(x - w, y + w);
+            ctx.lineTo(x - d, y);
+            ctx.lineTo(x - w, y - w);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function createBurst(x, y, count = 12) {
+            const palette = ['#fff6c2', '#e5c158', '#ffd166', '#ffffff'];
+            const allowed = Math.min(count, MAX_PARTICLES - particles.length);
+            for (let i = 0; i < allowed; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = Math.random() * 3.0 + 1.1;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.5,
+                    size: Math.random() * 2.6 + 1.5,
+                    alpha: 1,
+                    decay: Math.random() * 0.025 + 0.02,
+                    color: palette[i % palette.length],
+                    isStar: i % 2 === 0
+                });
+            }
+        }
+
+        function createTrailSparkle(x, y) {
+            if (particles.length >= MAX_PARTICLES) return;
+            const palette = ['#fff3b8', '#e5c158', '#ffffff'];
+            particles.push({
+                x: x + (Math.random() - 0.5) * 8,
+                y: y + (Math.random() - 0.5) * 8,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -Math.random() * 1.0 - 0.3,
+                size: Math.random() * 2.1 + 1.3,
+                alpha: 0.9,
+                decay: 0.032,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                isStar: Math.random() < 0.5
+            });
+        }
+
+        function renderLoop() {
+            starCtx.clearRect(0, 0, viewW, viewH);
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.y += s.vy;
+                s.alpha += s.deltaAlpha;
+
+                if (s.alpha >= 1) {
+                    s.alpha = 1;
+                    s.deltaAlpha = -Math.abs(s.deltaAlpha);
+                } else if (s.alpha <= 0.18) {
+                    s.alpha = 0.18;
+                    s.deltaAlpha = Math.abs(s.deltaAlpha);
+                }
+
+                if (s.y < -4) s.y = viewH + 4;
+
+                if (s.isDiamond) {
+                    drawFastStar(starCtx, s.x, s.y, s.radius, s.color, s.alpha);
+                } else {
+                    starCtx.globalAlpha = s.alpha;
+                    starCtx.fillStyle = s.color;
+                    starCtx.beginPath();
+                    starCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    starCtx.fill();
+                }
+            }
+
+            if (particles.length > 0) {
+                sparkleCtx.clearRect(0, 0, viewW, viewH);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.035;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    if (p.isStar) {
+                        drawFastStar(sparkleCtx, p.x, p.y, p.size, p.color, p.alpha);
+                    } else {
+                        sparkleCtx.globalAlpha = p.alpha;
+                        sparkleCtx.fillStyle = p.color;
+                        sparkleCtx.beginPath();
+                        sparkleCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        sparkleCtx.fill();
+                    }
+                }
+                if (particles.length === 0) {
+                    sparkleCtx.clearRect(0, 0, viewW, viewH);
+                }
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        window.addEventListener('pointerdown', (e) => {
+            createBurst(e.clientX, e.clientY, 13);
+        }, { passive: true });
+
+        let lastMoveTime = 0;
+        window.addEventListener('pointermove', (e) => {
+            const now = performance.now();
+            if (now - lastMoveTime > 48) {
+                createTrailSparkle(e.clientX, e.clientY);
+                lastMoveTime = now;
+            }
+        }, { passive: true });
+
+        /**
+         * =========================================================================
+         * 3. MỞ THIỆP, ĐẾM NGƯỢC, LƯU LỜI CHÚC & LỊCH HẸN
+         * =========================================================================
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvases();
+            requestAnimationFrame(renderLoop);
+
+            const introOverlay = document.getElementById('intro-overlay');
+            const openEnvelopeBtn = document.getElementById('open-envelope-btn');
+            const invitationStage = document.getElementById('invitation-stage');
+            const musicToggle = document.getElementById('music-toggle');
+
+            function openInvitationCard() {
+                const rect = openEnvelopeBtn.getBoundingClientRect();
+                createBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 20);
+                
+                melodyPlayer.start();
+                introOverlay.classList.add('opened');
+                invitationStage.classList.add('visible');
+
+                setTimeout(() => {
+                    createBurst(viewW * 0.3, viewH * 0.32, 12);
+                    createBurst(viewW * 0.7, viewH * 0.32, 12);
+                }, 380);
+            }
+
+            openEnvelopeBtn.addEventListener('click', openInvitationCard);
+            openEnvelopeBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') openInvitationCard();
+            });
+
+            musicToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                melodyPlayer.toggle();
+            });
+
+            // Đồng hồ đếm ngược tới 10:30 Chủ nhật ngày 13/12/2026
+            const targetDate = new Date('2026-12-13T10:30:00+07:00').getTime();
+            const elDays = document.getElementById('cd-days');
+            const elHours = document.getElementById('cd-hours');
+            const elMins = document.getElementById('cd-mins');
+            const elSecs = document.getElementById('cd-secs');
+
+            function updateCountdown() {
+                const diff = targetDate - Date.now();
+                if (diff <= 0) {
+                    elDays.textContent = '00';
+                    elHours.textContent = '00';
+                    elMins.textContent = '00';
+                    elSecs.textContent = '00';
+                    return;
+                }
+                elDays.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                elHours.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+                elMins.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+                elSecs.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            // Toast notification (chỉ hiện khi người dùng bấm lưu)
+            const toastBox = document.getElementById('toast-box');
+            const toastMessage = document.getElementById('toast-message');
+            let toastTimeout;
+
+            function showToast(msg) {
+                toastMessage.textContent = msg;
+                toastBox.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastBox.classList.remove('show');
+                }, 3000);
+            }
+
+            // Quản lý Modal & Danh sách lời chúc lưu trong localStorage
+            const rsvpModal = document.getElementById('rsvp-modal');
+            const btnRsvp = document.getElementById('btn-rsvp');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const rsvpForm = document.getElementById('rsvp-form');
+            const wishesFeed = document.getElementById('wishes-feed');
+            const wishesList = document.getElementById('wishes-list');
+
+            const STORAGE_KEY = 'ky_yeu_duc_dung_wishes_v1';
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function renderWishes() {
+                let saved = [];
+                try {
+                    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                } catch (e) {
+                    saved = [];
+                }
+                if (!saved.length) {
+                    wishesFeed.classList.add('hidden');
+                    return;
+                }
+                wishesFeed.classList.remove('hidden');
+                wishesList.innerHTML = saved.map(item => `
+                    <div class="wish-item-card">
+                        <div class="wish-item-header">
+                            <span class="wish-author">${escapeHTML(item.name)}</span>
+                            <span class="wish-status-tag">${escapeHTML(item.status)}</span>
+                        </div>
+                        <p class="wish-body">${escapeHTML(item.wish || 'Chúc Đức Dũng có một buổi lễ kỷ yếu thật rực rỡ và đáng nhớ!')}</p>
+                    </div>
+                `).join('');
+            }
+
+            renderWishes();
+
+            btnRsvp.addEventListener('click', () => rsvpModal.classList.add('active'));
+            closeModalBtn.addEventListener('click', () => rsvpModal.classList.remove('active'));
+            rsvpModal.addEventListener('click', (e) => {
+                if (e.target === rsvpModal) rsvpModal.classList.remove('active');
+            });
+
+            rsvpForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('guest-name').value.trim();
+                const status = document.getElementById('guest-status').value;
+                const wish = document.getElementById('guest-wish').value.trim();
+
+                if (!name) return;
+
+                try {
+                    const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                    current.unshift({ name, status, wish });
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+                } catch (err) {
+                    // Bỏ qua nếu trình duyệt chặn storage
+                }
+
+                renderWishes();
+                rsvpModal.classList.remove('active');
+                createBurst(viewW / 2, viewH / 2, 20);
+                showToast(`Đã lưu thông tin! Cảm ơn ${name} ♥`);
+                rsvpForm.reset();
+            });
+
+            // Lưu lịch hẹn (.ics) cho sự kiện 10:30 13/12/2026 tại Trường THPT Yên Thế
+            document.getElementById('btn-save-calendar').addEventListener('click', () => {
+                const icsContent = [
+                    'BEGIN:VCALENDAR',
+                    'VERSION:2.0',
+                    'PRODID:-//Thiep Ky Yeu Pham Duc Dung//VI',
+                    'BEGIN:VEVENT',
+                    'DTSTART:20261213T033000Z',
+                    'DTEND:20261213T063000Z',
+                    'SUMMARY:Lễ Kỷ Yếu - Phạm Đức Dũng (12A10 THPT Yên Thế)',
+                    'DESCRIPTION:Thân mời bạn tới chung vui và lưu giữ những khoảnh khắc thanh xuân cùng Phạm Đức Dũng - Lớp 12A10, Trường THPT Yên Thế.',
+                    'LOCATION:Trường THPT Yên Thế',
+                    'END:VEVENT',
+                    'END:VCALENDAR'
+                ].join('\r\n');
+
+                const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'Le_Ky_Yeu_Pham_Duc_Dung.ics');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('Đã lưu thông tin lịch hẹn vào máy!');
+            });
+        });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resizeCanvases, 150);
+        }, { passive: true });
+    </script>
+</body>
+</html>
